@@ -1,0 +1,35 @@
+name: Render AI YouTube Video
+
+on:
+  push:
+    paths:
+      - 'script.txt'
+      - 'main.py'
+  workflow_dispatch:
+
+jobs:
+  build-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install FFmpeg and dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install -r requirements.txt
+
+      - name: Generate Video
+        run: python main.py
+
+      - name: Upload Finished Video
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-video
+          path: output.mp4
